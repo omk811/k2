@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نشاط تفاعلي — إنَّ وأخواتها</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9973a;
+    --gold-light: #f0d080;
+    --dark: #1a1208;
+    --dark2: #2c1f06;
+    --cream: #fdf6e3;
+    --green: #2d6a4f;
+    --green-light: #52b788;
+    --red: #9b2226;
+    --blue: #1d3557;
+    --shadow: 0 4px 24px rgba(0,0,0,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* Decorative header */
+  header {
+    background: linear-gradient(135deg, var(--dark2) 0%, #4a3000 60%, var(--dark2) 100%);
+    padding: 2rem 1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 4px solid var(--gold);
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L55 27.5 L30 55 L5 27.5 Z' fill='none' stroke='%23c9973a' stroke-width='0.5' opacity='0.15'/%3E%3C/svg%3E") repeat;
+    opacity: 0.4;
+  }
+  header h1 {
+    font-family: 'Amiri', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    color: var(--gold-light);
+    position: relative;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+  header p {
+    color: #d4b87a;
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    position: relative;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--dark);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 0.25rem 1rem;
+    border-radius: 20px;
+    margin-top: 0.75rem;
+    position: relative;
+  }
+
+  /* Score bar */
+  .score-bar {
+    background: var(--blue);
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .score-display { color: var(--gold-light); font-size: 1.2rem; }
+
+  /* Main container */
+  main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* Activity card */
+  .activity {
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid #e8d9b0;
+  }
+  .activity-header {
+    background: linear-gradient(90deg, var(--blue) 0%, #2a4a7f 100%);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .activity-num {
+    background: var(--gold);
+    color: var(--dark);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-family: 'Amiri', serif;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .activity-title { font-family: 'Amiri', serif; font-size: 1.2rem; }
+  .activity-body { padding: 1.5rem; }
+
+  /* Dropdown select */
+  select {
+    border: 2px solid #c9973a;
+    border-radius: 8px;
+    padding: 0.4rem 0.8rem;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    background: #fffdf5;
+    color: var(--dark);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c9973a' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: left 8px center;
+    padding-left: 32px;
+  }
+  select:focus { outline: none; border-color: var(--green); background-color: #f0faf5; }
+  select.correct { border-color: var(--green); background-color: #d8f3e3; }
+  select.wrong { border-color: var(--red); background-color: #fde8e8; }
+
+  /* Activity 1 - sentences */
+  .sentence-list { list-style: none; display: flex; flex-direction: column; gap: 0.9rem; }
+  .sentence-item {
+    background: #fdf9f0;
+    border: 1px solid #e8d9b0;
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.05rem;
+    line-height: 1.8;
+    flex-wrap: wrap;
+  }
+  .sentence-num {
+    background: var(--gold);
+    color: var(--dark);
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  /* Activity 2 - table */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  .styled-table th {
+    background: var(--blue);
+    color: white;
+    padding: 0.75rem;
+    text-align: center;
+    font-family: 'Amiri', serif;
+    font-size: 1.05rem;
+  }
+  .styled-table td {
+    border: 1px solid #d4c5a0;
+    padding: 0.7rem 1rem;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .styled-table tr:nth-child(even) td { background: #fdf9f0; }
+  .sentence-col { text-align: right !important; font-family: 'Amiri', serif; font-size: 1.05rem; }
+
+  /* Activity 3 */
+  .fix-list { display: flex; flex-direction: column; gap: 1rem; }
+  .fix-item {
+    background: #fdf9f0;
+    border: 1px solid #e8d9b0;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+  }
+  .fix-sentence { font-family: 'Amiri', serif; font-size: 1.1rem; margin-bottom: 0.75rem; font-weight: 700; color: var(--blue); }
+  .fix-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .fix-label { font-size: 0.9rem; font-weight: 700; color: #666; }
+
+  /* Activity 4 */
+  .activity4-table { width: 100%; border-collapse: collapse; }
+  .activity4-table th { background: var(--green); color: white; padding: 0.75rem; text-align: center; font-family: 'Amiri', serif; }
+  .activity4-table td { border: 1px solid #d4c5a0; padding: 0.7rem; text-align: center; vertical-align: middle; }
+  .activity4-table tr:nth-child(even) td { background: #f0fdf5; }
+
+  /* Activity 5 - matching */
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .match-item {
+    background: #fdf9f0;
+    border: 1px solid #e8d9b0;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 1rem;
+  }
+  .match-letter {
+    background: var(--gold);
+    color: var(--dark);
+    padding: 0.25rem 0.75rem;
+    border-radius: 6px;
+    font-weight: 700;
+    font-family: 'Amiri', serif;
+    font-size: 1.1rem;
+  }
+
+  /* Activity 6 */
+  .paragraph-box {
+    background: linear-gradient(135deg, #f0fdf5, #fdf9f0);
+    border-right: 4px solid var(--green);
+    padding: 1.2rem 1.5rem;
+    border-radius: 10px;
+    font-family: 'Amiri', serif;
+    font-size: 1.1rem;
+    line-height: 2;
+    margin-bottom: 1.5rem;
+    color: var(--dark);
+  }
+  .q-list { display: flex; flex-direction: column; gap: 0.8rem; }
+  .q-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #fdf9f0;
+    border: 1px solid #e8d9b0;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+  }
+  .q-label { font-weight: 700; color: var(--blue); min-width: fit-content; }
+
+  /* Check button */
+  .check-btn {
+    display: block;
+    margin: 1.5rem auto 0;
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 0.75rem 2.5rem;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 4px 12px rgba(45,106,79,0.3);
+  }
+  .check-btn:hover { background: #1e5c40; transform: translateY(-1px); }
+  .check-btn:active { transform: translateY(0); }
+
+  /* Result message */
+  .result-msg {
+    display: none;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 0.6rem 1rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+  }
+  .result-msg.show { display: block; }
+  .result-msg.ok { background: #d8f3e3; color: var(--green); }
+  .result-msg.bad { background: #fde8e8; color: var(--red); }
+
+  /* Final result */
+  .final-section {
+    text-align: center;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--dark2), #4a3000);
+    border-radius: 20px;
+    color: white;
+  }
+  .final-section h2 { font-family: 'Amiri', serif; font-size: 1.8rem; color: var(--gold-light); margin-bottom: 1rem; }
+  .big-score { font-size: 4rem; font-weight: 700; color: var(--gold); line-height: 1; }
+  .star-row { font-size: 2rem; margin: 1rem 0; }
+
+  .check-all-btn {
+    display: block;
+    margin: 0 auto;
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    border-radius: 30px;
+    padding: 1rem 3rem;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    box-shadow: 0 6px 20px rgba(201,151,58,0.4);
+  }
+  .check-all-btn:hover { background: #e0ac40; transform: translateY(-2px); }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    color: #888;
+    font-size: 0.9rem;
+    border-top: 1px solid #e8d9b0;
+  }
+
+  @media (max-width: 600px) {
+    .match-grid { grid-template-columns: 1fr; }
+    .score-bar { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌟 نشاط تفاعلي — إنَّ وأخواتها 🌟</h1>
+  <p>اللغة العربية — الصف الخامس</p>
+  <div class="badge">مدرسة سعد بن معاذ للتعليم الأساسي</div>
+</header>
+
+<div class="score-bar">
+  <span>الأستاذ خليل البلوشي</span>
+  <span>درجتك: <span class="score-display" id="totalScore">0 / 0</span></span>
+</div>
+
+<main>
+
+<!-- ======= النشاط الأول ======= -->
+<div class="activity">
+  <div class="activity-header">
+    <div class="activity-num">١</div>
+    <div class="activity-title">«تعرَّف على الحرف الناسخ» — ضع الحرف الناسخ المناسب</div>
+  </div>
+  <div class="activity-body">
+    <p style="margin-bottom:1rem; color:#555; font-size:0.95rem;">( إنَّ — أنَّ — كأنَّ — ليتَ — لعلَّ — لكنَّ )</p>
+    <ul class="sentence-list" id="act1">
+      <li class="sentence-item">
+        <div class="sentence-num">١</div>
+        <select class="act1-sel" data-ans="كأنَّ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>أنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option><option>لكنَّ</option>
+        </select>
+        <span>الوطنَ بيتٌ كبيرٌ يجمعنا.</span>
+      </li>
+      <li class="sentence-item">
+        <div class="sentence-num">٢</div>
+        <select class="act1-sel" data-ans="ليتَ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>أنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option><option>لكنَّ</option>
+        </select>
+        <span>الشبابَ عائدٌ يوماً.</span>
+      </li>
+      <li class="sentence-item">
+        <div class="sentence-num">٣</div>
+        <select class="act1-sel" data-ans="لعلَّ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>أنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option><option>لكنَّ</option>
+        </select>
+        <span>الفرجَ قريبٌ بإذن الله.</span>
+      </li>
+      <li class="sentence-item">
+        <div class="sentence-num">٤</div>
+        <select class="act1-sel" data-ans="إنَّ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>أنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option><option>لكنَّ</option>
+        </select>
+        <span>العلمَ نورٌ يضيء الطريق.</span>
+      </li>
+      <li class="sentence-item">
+        <div class="sentence-num">٥</div>
+        <select class="act1-sel" data-ans="لكنَّ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>أنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option><option>لكنَّ</option>
+        </select>
+        <span>الرياضيَّ متعبٌ لكنه صابر.</span>
+      </li>
+      <li class="sentence-item">
+        <div class="sentence-num">٦</div>
+        <select class="act1-sel" data-ans="إنَّ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>أنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option><option>لكنَّ</option>
+        </select>
+        <span>الجوَّ حارٌّ اليوم.</span>
+      </li>
+    </ul>
+    <button class="check-btn" onclick="checkActivity('act1-sel','msg1')">✔ تحقق من إجاباتك</button>
+    <div class="result-msg" id="msg1"></div>
+  </div>
+</div>
+
+<!-- ======= النشاط الثاني ======= -->
+<div class="activity">
+  <div class="activity-header">
+    <div class="activity-num">٢</div>
+    <div class="activity-title">«اسم إنَّ وخبرها» — استخرج الاسم والخبر</div>
+  </div>
+  <div class="activity-body">
+    <div style="overflow-x:auto">
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>الجملة</th>
+          <th>الحرف الناسخ</th>
+          <th>الاسم</th>
+          <th>الخبر</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="sentence-col">إنَّ الصبرَ مفتاحُ الفرج.</td>
+          <td><select class="act2-sel" data-ans="إنَّ"><option value="">—</option><option>إنَّ</option><option>ليتَ</option><option>كأنَّ</option><option>لعلَّ</option><option>لكنَّ</option></select></td>
+          <td><select class="act2-sel" data-ans="الصبرَ"><option value="">—</option><option>الصبرَ</option><option>مفتاحُ</option><option>الفرجَ</option></select></td>
+          <td><select class="act2-sel" data-ans="مفتاحُ الفرج"><option value="">—</option><option>مفتاحُ الفرج</option><option>الصبرَ</option><option>رائعٌ</option></select></td>
+        </tr>
+        <tr>
+          <td class="sentence-col">لعلَّ المريضَ متعافٍ.</td>
+          <td><select class="act2-sel" data-ans="لعلَّ"><option value="">—</option><option>إنَّ</option><option>ليتَ</option><option>كأنَّ</option><option>لعلَّ</option><option>لكنَّ</option></select></td>
+          <td><select class="act2-sel" data-ans="المريضَ"><option value="">—</option><option>المريضَ</option><option>متعافٍ</option><option>الفرجَ</option></select></td>
+          <td><select class="act2-sel" data-ans="متعافٍ"><option value="">—</option><option>متعافٍ</option><option>المريضَ</option><option>قريبٌ</option></select></td>
+        </tr>
+        <tr>
+          <td class="sentence-col">كأنَّ الغيمَ قطنٌ أبيض.</td>
+          <td><select class="act2-sel" data-ans="كأنَّ"><option value="">—</option><option>إنَّ</option><option>ليتَ</option><option>كأنَّ</option><option>لعلَّ</option><option>لكنَّ</option></select></td>
+          <td><select class="act2-sel" data-ans="الغيمَ"><option value="">—</option><option>الغيمَ</option><option>قطنٌ</option><option>أبيضَ</option></select></td>
+          <td><select class="act2-sel" data-ans="قطنٌ أبيض"><option value="">—</option><option>قطنٌ أبيض</option><option>الغيمَ</option><option>جميلٌ</option></select></td>
+        </tr>
+        <tr>
+          <td class="sentence-col">ليتَ الماضيَ باقٍ.</td>
+          <td><select class="act2-sel" data-ans="ليتَ"><option value="">—</option><option>إنَّ</option><option>ليتَ</option><option>كأنَّ</option><option>لعلَّ</option><option>لكنَّ</option></select></td>
+          <td><select class="act2-sel" data-ans="الماضيَ"><option value="">—</option><option>الماضيَ</option><option>باقٍ</option><option>الفرجَ</option></select></td>
+          <td><select class="act2-sel" data-ans="باقٍ"><option value="">—</option><option>باقٍ</option><option>الماضيَ</option><option>قريبٌ</option></select></td>
+        </tr>
+        <tr>
+          <td class="sentence-col">لكنَّ الحقَّ منتصرٌ دائماً.</td>
+          <td><select class="act2-sel" data-ans="لكنَّ"><option value="">—</option><option>إنَّ</option><option>ليتَ</option><option>كأنَّ</option><option>لعلَّ</option><option>لكنَّ</option></select></td>
+          <td><select class="act2-sel" data-ans="الحقَّ"><option value="">—</option><option>الحقَّ</option><option>منتصرٌ</option><option>دائماً</option></select></td>
+          <td><select class="act2-sel" data-ans="منتصرٌ دائماً"><option value="">—</option><option>منتصرٌ دائماً</option><option>الحقَّ</option><option>جميلٌ</option></select></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <button class="check-btn" onclick="checkActivity('act2-sel','msg2')">✔ تحقق من إجاباتك</button>
+    <div class="result-msg" id="msg2"></div>
+  </div>
+</div>
+
+<!-- ======= النشاط الثالث ======= -->
+<div class="activity">
+  <div class="activity-header">
+    <div class="activity-num">٣</div>
+    <div class="activity-title">«صوِّب الخطأ» — اختر الخطأ والصواب والسبب</div>
+  </div>
+  <div class="activity-body">
+    <div class="fix-list">
+
+      <div class="fix-item">
+        <div class="fix-sentence">١. إنَّ اللهُ رحيمٌ بعباده.</div>
+        <div class="fix-fields">
+          <span class="fix-label">الخطأ:</span>
+          <select class="act3-sel" data-ans="اللهُ">
+            <option value="">— اختر —</option>
+            <option>اللهُ</option><option>رحيمٌ</option><option>بعباده</option>
+          </select>
+          <span class="fix-label">الصواب:</span>
+          <select class="act3-sel" data-ans="اللهَ">
+            <option value="">— اختر —</option>
+            <option>اللهَ</option><option>اللهِ</option><option>اللهُ</option>
+          </select>
+          <span class="fix-label">السبب:</span>
+          <select class="act3-sel" data-ans="اسم إنَّ منصوب بالفتحة">
+            <option value="">— اختر —</option>
+            <option>اسم إنَّ منصوب بالفتحة</option>
+            <option>خبر إنَّ مرفوع بالضمة</option>
+            <option>إنَّ لا تؤثر في الاسم</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fix-item">
+        <div class="fix-sentence">٢. ليتَ الجوُّ باردٌ في الصيف.</div>
+        <div class="fix-fields">
+          <span class="fix-label">الخطأ:</span>
+          <select class="act3-sel" data-ans="الجوُّ">
+            <option value="">— اختر —</option>
+            <option>الجوُّ</option><option>باردٌ</option><option>الصيف</option>
+          </select>
+          <span class="fix-label">الصواب:</span>
+          <select class="act3-sel" data-ans="الجوَّ">
+            <option value="">— اختر —</option>
+            <option>الجوَّ</option><option>الجوِّ</option><option>الجوُّ</option>
+          </select>
+          <span class="fix-label">السبب:</span>
+          <select class="act3-sel" data-ans="اسم ليتَ منصوب بالفتحة">
+            <option value="">— اختر —</option>
+            <option>اسم ليتَ منصوب بالفتحة</option>
+            <option>خبر ليتَ مرفوع بالضمة</option>
+            <option>ليتَ فعل لا حرف</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fix-item">
+        <div class="fix-sentence">٣. لعلَّ الفرجُ قريبٌ.</div>
+        <div class="fix-fields">
+          <span class="fix-label">الخطأ:</span>
+          <select class="act3-sel" data-ans="الفرجُ">
+            <option value="">— اختر —</option>
+            <option>الفرجُ</option><option>قريبٌ</option><option>لعلَّ</option>
+          </select>
+          <span class="fix-label">الصواب:</span>
+          <select class="act3-sel" data-ans="الفرجَ">
+            <option value="">— اختر —</option>
+            <option>الفرجَ</option><option>الفرجِ</option><option>الفرجُ</option>
+          </select>
+          <span class="fix-label">السبب:</span>
+          <select class="act3-sel" data-ans="اسم لعلَّ منصوب بالفتحة">
+            <option value="">— اختر —</option>
+            <option>اسم لعلَّ منصوب بالفتحة</option>
+            <option>خبر لعلَّ منصوب بالفتحة</option>
+            <option>لعلَّ تجر ما بعدها</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="fix-item">
+        <div class="fix-sentence">٤. كأنَّ النجومُ مصابيحُ.</div>
+        <div class="fix-fields">
+          <span class="fix-label">الخطأ:</span>
+          <select class="act3-sel" data-ans="النجومُ">
+            <option value="">— اختر —</option>
+            <option>النجومُ</option><option>مصابيحُ</option><option>كأنَّ</option>
+          </select>
+          <span class="fix-label">الصواب:</span>
+          <select class="act3-sel" data-ans="النجومَ">
+            <option value="">— اختر —</option>
+            <option>النجومَ</option><option>النجومِ</option><option>النجومُ</option>
+          </select>
+          <span class="fix-label">السبب:</span>
+          <select class="act3-sel" data-ans="اسم كأنَّ منصوب بالفتحة">
+            <option value="">— اختر —</option>
+            <option>اسم كأنَّ منصوب بالفتحة</option>
+            <option>خبر كأنَّ منصوب</option>
+            <option>النجوم لا يتغير</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+    <button class="check-btn" onclick="checkActivity('act3-sel','msg3')">✔ تحقق من إجاباتك</button>
+    <div class="result-msg" id="msg3"></div>
+  </div>
+</div>
+
+<!-- ======= النشاط الرابع ======= -->
+<div class="activity">
+  <div class="activity-header">
+    <div class="activity-num">٤</div>
+    <div class="activity-title">«أدخل وغيِّر» — اختر الجملة الصحيحة بعد دخول الحرف الناسخ</div>
+  </div>
+  <div class="activity-body">
+    <div style="overflow-x:auto">
+    <table class="activity4-table">
+      <thead>
+        <tr>
+          <th>الجملة الأصلية</th>
+          <th>الحرف الناسخ</th>
+          <th>الجملة بعد الإدخال</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>العسلُ مفيدٌ.</td>
+          <td style="color:var(--green); font-weight:700">إنَّ</td>
+          <td>
+            <select class="act4-sel" data-ans="إنَّ العسلَ مفيدٌ.">
+              <option value="">— اختر —</option>
+              <option>إنَّ العسلَ مفيدٌ.</option>
+              <option>إنَّ العسلُ مفيدٌ.</option>
+              <option>إنَّ العسلِ مفيدٌ.</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>الجوُّ جميلٌ.</td>
+          <td style="color:var(--green); font-weight:700">كأنَّ</td>
+          <td>
+            <select class="act4-sel" data-ans="كأنَّ الجوَّ جميلٌ.">
+              <option value="">— اختر —</option>
+              <option>كأنَّ الجوَّ جميلٌ.</option>
+              <option>كأنَّ الجوُّ جميلٌ.</option>
+              <option>كأنَّ الجوِّ جميلٌ.</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>الفرجُ قريبٌ.</td>
+          <td style="color:var(--green); font-weight:700">لعلَّ</td>
+          <td>
+            <select class="act4-sel" data-ans="لعلَّ الفرجَ قريبٌ.">
+              <option value="">— اختر —</option>
+              <option>لعلَّ الفرجَ قريبٌ.</option>
+              <option>لعلَّ الفرجُ قريبٌ.</option>
+              <option>لعلَّ الفرجِ قريبٌ.</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>السحابُ ماطرٌ.</td>
+          <td style="color:var(--green); font-weight:700">ليتَ</td>
+          <td>
+            <select class="act4-sel" data-ans="ليتَ السحابَ ماطرٌ.">
+              <option value="">— اختر —</option>
+              <option>ليتَ السحابَ ماطرٌ.</option>
+              <option>ليتَ السحابُ ماطرٌ.</option>
+              <option>ليتَ السحابِ ماطرٌ.</option>
+            </select>
+          </td>
+        </tr>
+        <tr>
+          <td>المسافرُ أمينٌ.</td>
+          <td style="color:var(--green); font-weight:700">لكنَّ</td>
+          <td>
+            <select class="act4-sel" data-ans="لكنَّ المسافرَ أمينٌ.">
+              <option value="">— اختر —</option>
+              <option>لكنَّ المسافرَ أمينٌ.</option>
+              <option>لكنَّ المسافرُ أمينٌ.</option>
+              <option>لكنَّ المسافرِ أمينٌ.</option>
+            </select>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <button class="check-btn" onclick="checkActivity('act4-sel','msg4')">✔ تحقق من إجاباتك</button>
+    <div class="result-msg" id="msg4"></div>
+  </div>
+</div>
+
+<!-- ======= النشاط الخامس ======= -->
+<div class="activity">
+  <div class="activity-header">
+    <div class="activity-num">٥</div>
+    <div class="activity-title">«لعبة المعاني» — صِل كل حرف ناسخ بمعناه</div>
+  </div>
+  <div class="activity-body">
+    <div class="match-grid">
+      <div class="match-item">
+        <span class="match-letter">إنَّ</span>
+        <select class="act5-sel" data-ans="التوكيد">
+          <option value="">— المعنى —</option>
+          <option>التشبيه</option><option>الاستدراك</option><option>التوكيد</option><option>التمني</option><option>الترجي والإشفاق</option>
+        </select>
+      </div>
+      <div class="match-item">
+        <span class="match-letter">ليتَ</span>
+        <select class="act5-sel" data-ans="التمني">
+          <option value="">— المعنى —</option>
+          <option>التشبيه</option><option>الاستدراك</option><option>التوكيد</option><option>التمني</option><option>الترجي والإشفاق</option>
+        </select>
+      </div>
+      <div class="match-item">
+        <span class="match-letter">لعلَّ</span>
+        <select class="act5-sel" data-ans="الترجي والإشفاق">
+          <option value="">— المعنى —</option>
+          <option>التشبيه</option><option>الاستدراك</option><option>التوكيد</option><option>التمني</option><option>الترجي والإشفاق</option>
+        </select>
+      </div>
+      <div class="match-item">
+        <span class="match-letter">كأنَّ</span>
+        <select class="act5-sel" data-ans="التشبيه">
+          <option value="">— المعنى —</option>
+          <option>التشبيه</option><option>الاستدراك</option><option>التوكيد</option><option>التمني</option><option>الترجي والإشفاق</option>
+        </select>
+      </div>
+      <div class="match-item">
+        <span class="match-letter">لكنَّ</span>
+        <select class="act5-sel" data-ans="الاستدراك">
+          <option value="">— المعنى —</option>
+          <option>التشبيه</option><option>الاستدراك</option><option>التوكيد</option><option>التمني</option><option>الترجي والإشفاق</option>
+        </select>
+      </div>
+    </div>
+    <button class="check-btn" onclick="checkActivity('act5-sel','msg5')">✔ تحقق من إجاباتك</button>
+    <div class="result-msg" id="msg5"></div>
+  </div>
+</div>
+
+<!-- ======= النشاط السادس ======= -->
+<div class="activity">
+  <div class="activity-header">
+    <div class="activity-num">٦</div>
+    <div class="activity-title">«استخرج من الفقرة»</div>
+  </div>
+  <div class="activity-body">
+    <div class="paragraph-box">
+      إنَّ حبَّ الوطن غريزةٌ فطريةٌ في الإنسان، ويظلُّ خالداً في قلبه، فكأنَّ الوطنَ بيتٌ كبيرٌ يجمعنا على الحب والإخاء. ليتَ كلَّ إنسانٍ يدرك قيمة وطنه، لعلَّ الأجيالَ القادمةَ تحافظ عليه.
+    </div>
+    <div class="q-list">
+      <div class="q-item">
+        <span class="q-label">أ. اسم الحرف الناسخ من الجملة الأولى:</span>
+        <select class="act6-sel" data-ans="حبَّ">
+          <option value="">— اختر —</option>
+          <option>حبَّ</option><option>غريزةٌ</option><option>الإنسانَ</option><option>وطنَ</option>
+        </select>
+      </div>
+      <div class="q-item">
+        <span class="q-label">ب. خبر الحرف الناسخ في (كأنَّ الوطنَ بيتٌ):</span>
+        <select class="act6-sel" data-ans="بيتٌ">
+          <option value="">— اختر —</option>
+          <option>بيتٌ</option><option>الوطنَ</option><option>كبيرٌ</option><option>الحبَّ</option>
+        </select>
+      </div>
+      <div class="q-item">
+        <span class="q-label">ج. الحرف الناسخ الذي يفيد التمني:</span>
+        <select class="act6-sel" data-ans="ليتَ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option>
+        </select>
+      </div>
+      <div class="q-item">
+        <span class="q-label">د. الحرف الناسخ الذي يفيد الترجي:</span>
+        <select class="act6-sel" data-ans="لعلَّ">
+          <option value="">— اختر —</option>
+          <option>إنَّ</option><option>كأنَّ</option><option>ليتَ</option><option>لعلَّ</option>
+        </select>
+      </div>
+      <div class="q-item">
+        <span class="q-label">هـ. إعراب كلمة (حبَّ):</span>
+        <select class="act6-sel" data-ans="اسم إنَّ منصوب بالفتحة الظاهرة">
+          <option value="">— اختر —</option>
+          <option>اسم إنَّ منصوب بالفتحة الظاهرة</option>
+          <option>خبر إنَّ مرفوع بالضمة</option>
+          <option>مضاف إليه مجرور</option>
+          <option>فاعل مرفوع بالضمة</option>
+        </select>
+      </div>
+    </div>
+    <button class="check-btn" onclick="checkActivity('act6-sel','msg6')">✔ تحقق من إجاباتك</button>
+    <div class="result-msg" id="msg6"></div>
+  </div>
+</div>
+
+<!-- Final Section -->
+<div class="final-section">
+  <h2>🏆 النتيجة النهائية</h2>
+  <div class="big-score" id="finalScore">—</div>
+  <div style="color:#d4b87a; margin-top:0.5rem; font-size:1.1rem">من إجمالي <span id="totalQ">—</span> سؤال</div>
+  <div class="star-row" id="starRow">⭐⭐⭐⭐⭐</div>
+  <button class="check-all-btn" onclick="checkAll()">📊 احسب النتيجة النهائية</button>
+</div>
+
+</main>
+
+<footer>إعداد الأستاذ خليل البلوشي — مدرسة سعد بن معاذ للتعليم الأساسي — شمال الباطنة</footer>
+
+<script>
+  // Track scores
+  const actScores = {};
+  const actTotals = {};
+
+  function checkActivity(cls, msgId) {
+    const sels = document.querySelectorAll('.' + cls);
+    let correct = 0, total = sels.length;
+    sels.forEach(sel => {
+      sel.classList.remove('correct', 'wrong');
+      if (!sel.value) {
+        // not answered
+        sel.classList.add('wrong');
+      } else if (sel.value === sel.dataset.ans) {
+        sel.classList.add('correct');
+        correct++;
+      } else {
+        sel.classList.add('wrong');
+      }
+    });
+    actScores[cls] = correct;
+    actTotals[cls] = total;
+    const msg = document.getElementById(msgId);
+    msg.classList.add('show');
+    if (correct === total) {
+      msg.className = 'result-msg show ok';
+      msg.textContent = `🎉 ممتاز! أجبت بشكل صحيح على جميع الأسئلة (${correct}/${total})`;
+    } else {
+      msg.className = 'result-msg show bad';
+      msg.textContent = `أجبت بشكل صحيح على ${correct} من ${total} — راجع الإجابات الخاطئة (باللون الأحمر)`;
+    }
+    updateTopScore();
+  }
+
+  function updateTopScore() {
+    let total = 0, correct = 0;
+    Object.keys(actScores).forEach(k => {
+      correct += actScores[k];
+      total += actTotals[k];
+    });
+    document.getElementById('totalScore').textContent = `${correct} / ${total}`;
+  }
+
+  function checkAll() {
+    // Check all unattempted
+    ['act1-sel','act2-sel','act3-sel','act4-sel','act5-sel','act6-sel'].forEach((cls, i) => {
+      const msgId = 'msg' + (i+1);
+      if (!actScores[cls]) {
+        checkActivity(cls, msgId);
+      }
+    });
+    let total = 0, correct = 0;
+    Object.keys(actScores).forEach(k => {
+      correct += actScores[k];
+      total += actTotals[k];
+    });
+    document.getElementById('finalScore').textContent = correct;
+    document.getElementById('totalQ').textContent = total;
+    const pct = total > 0 ? correct / total : 0;
+    let stars = '⭐';
+    if (pct >= 0.9) stars = '⭐⭐⭐⭐⭐';
+    else if (pct >= 0.7) stars = '⭐⭐⭐⭐';
+    else if (pct >= 0.5) stars = '⭐⭐⭐';
+    else if (pct >= 0.3) stars = '⭐⭐';
+    document.getElementById('starRow').textContent = stars;
+    document.getElementById('totalScore').textContent = `${correct} / ${total}`;
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
